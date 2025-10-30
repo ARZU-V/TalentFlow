@@ -17,7 +17,11 @@ function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/jobs" element={<CandidateJobs />} />
-      <Route path="/jobs/:id" element={<JobDetails />} />
+      <Route path="/jobs/:id" element={<JobDetails job={null} onClose={function (): void {
+        throw new Error("Function not implemented.");
+      } } onSave={function (): void {
+        throw new Error("Function not implemented.");
+      } } />} />
       <Route path="/hr-login" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<HrLayout />}>
         <Route index element={<HrDashboard />} />

@@ -14,7 +14,6 @@ import {
   FileText,
   Calendar,
   Tag,
-  Briefcase,
   GripVertical,
 } from "lucide-react"; // <-- Import new icons
 

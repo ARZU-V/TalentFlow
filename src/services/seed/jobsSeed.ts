@@ -42,21 +42,23 @@ function generateJob(index: number): Job {
   const slug = title.toLowerCase().replace(/\s+/g, '-') + '-' + faker.string.alphanumeric(4);
   
   return {
-    id: `job-${index + 1}`,
-    title,
-    slug,
-    status: faker.helpers.arrayElement(['active', 'active', 'active', 'archived']), // 75% active
-    tags: faker.helpers.arrayElements(techTags, { min: 2, max: 5 }),
-    order: index,
-    description: faker.lorem.paragraphs(2),
-    requirements: Array.from({ length: faker.number.int({ min: 3, max: 6 }) }, 
-      () => faker.lorem.sentence()
-    ),
-    salary: `$${faker.number.int({ min: 50, max: 200 })}K - $${faker.number.int({ min: 200, max: 300 })}K`,
-    location: faker.location.city() + ', ' + faker.location.state(),
-    jobType: faker.helpers.arrayElement(jobTypes),
-    createdAt: faker.date.past({ years: 1 })
-  };
+  id: `job-${index + 1}`,
+  title,
+  slug,
+  status: faker.helpers.arrayElement(['active', 'active', 'active', 'archived']), // 75% active
+  tags: faker.helpers.arrayElements(techTags, { min: 2, max: 5 }),
+  order: index,
+  description: faker.lorem.paragraphs(2),
+  requirements: Array.from({ length: faker.number.int({ min: 3, max: 6 }) },
+    () => faker.lorem.sentence()
+  ),
+  salary: `$${faker.number.int({ min: 50, max: 200 })}K - $${faker.number.int({ min: 200, max: 300 })}K`,
+  location: faker.location.city() + ', ' + faker.location.state(),
+  jobType: faker.helpers.arrayElement(jobTypes),
+  createdAt: faker.date.past({ years: 1 }),
+  companyName: undefined,
+ 
+};
 }
 
 export const jobsSeed: Job[] = Array.from({ length: 25 }, (_, i) => generateJob(i));

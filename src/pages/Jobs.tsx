@@ -152,10 +152,10 @@ const Jobs: React.FC = () => {
     return candidates.filter((candidate) => candidate.jobId === jobId).length;
   };
 
-  const handleDragStart = (e: React.DragEvent, job: Job) => {
-    setDraggedJob(job);
-    e.dataTransfer.effectAllowed = "move";
-  };
+  // const handleDragStart = (e: React.DragEvent, job: Job) => {
+  //   setDraggedJob(job);
+  //   e.dataTransfer.effectAllowed = "move";
+  // };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -312,7 +312,7 @@ const Jobs: React.FC = () => {
                 <div className="md:col-span-2">Applicants</div>
                 <div className="md:col-span-3 text-right">Actions</div>
               </div>
-              
+
               {/* Table Body */}
               {jobs.map((job, index) => (
                 <motion.div
@@ -320,7 +320,6 @@ const Jobs: React.FC = () => {
                   variants={itemVariants}
                   layout
                   draggable
-                  onDragStart={(e) => handleDragStart(e, job)}
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, index)}
                   className={`grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-4 
@@ -337,7 +336,7 @@ const Jobs: React.FC = () => {
                   >
                     <GripVertical size={20} />
                   </div>
-                  
+
                   <div className="md:col-span-4 min-w-0">
                     <h3 className="text-base font-semibold text-white truncate">
                       {job.title}

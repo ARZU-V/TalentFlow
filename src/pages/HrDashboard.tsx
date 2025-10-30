@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { motion, type Variants } from "framer-motion";
 import {
   Briefcase,

@@ -4,7 +4,7 @@ import axios from "axios";
 import type { Job } from "../services/seed/jobsSeed";
 import type { Assessment } from "../services/seed/assessmentsSeed";
 import { motion, type Variants } from "framer-motion";
-import { ArrowLeft, ClipboardList } from "lucide-react";
+import { ArrowLeft} from "lucide-react";
 
 // --- Animation Variants ---
 const containerVariants: Variants = {

@@ -9,7 +9,7 @@ import {
   Search,
   ArrowLeft,
   SearchX,
-  X,
+ 
   Send,
   Briefcase,
   DollarSign,
@@ -146,7 +146,6 @@ const CandidateJobs: React.FC = () => {
         const lowerSearch = search.toLowerCase();
         return (
           job.title.toLowerCase().includes(lowerSearch) ||
-          job.companyName.toLowerCase().includes(lowerSearch) ||
           job.tags.some(tag => tag.toLowerCase().includes(lowerSearch))
         );
       });

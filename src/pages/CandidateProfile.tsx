@@ -12,7 +12,7 @@ import {
   Phone,
   CalendarDays,
   Briefcase,
-  Tag,
+
   Plus,
   Check,
   User,
@@ -166,7 +166,6 @@ const CandidateProfile: React.FC = () => {
 
     try {
       // Optimistic update
-      const oldCandidate = candidate;
       setCandidate({ ...candidate, stage: newStage as Candidate["stage"] });
 
       // Mock API call
@@ -462,7 +461,8 @@ const CandidateProfile: React.FC = () => {
             >
               <h2 className="text-xl font-semibold text-white mb-4">Skills</h2>
               <div className="flex flex-wrap gap-2">
-                {candidate.skills?.length > 0 ? (
+                {/* --- FIX IS HERE --- */}
+                {candidate.skills && candidate.skills.length > 0 ? (
                   candidate.skills.map((skill) => (
                     <span
                       key={skill}
@@ -478,7 +478,6 @@ const CandidateProfile: React.FC = () => {
                 )}
               </div>
             </motion.div>
-
             {/* --- NEW Notes Card --- */}
             <motion.div
               variants={itemVariants}
