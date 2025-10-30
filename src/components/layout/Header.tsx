@@ -1,9 +1,76 @@
 import React, { useState } from "react";
-import Logo from "../ui/Logo";
-import { Button } from "../ui/Button";
-import { NAV_LINKS } from "../../utils/constants";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
+
+// --- DEPENDENCIES (Inlined to prevent errors) ---
+
+// 1. Logo Component
+const Logo: React.FC = () => (
+  <div className="flex items-center space-x-2">
+    <span className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
+      <svg
+        className="w-5 h-5 text-white"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+    </span>
+    <span className="font-bold text-xl text-gray-900 dark:text-white">
+      TalentFlow
+    </span>
+  </div>
+);
+
+// 2. Button Component
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "default" | "outline" | "ghost";
+  size?: "default" | "lg";
+};
+
+const Button: React.FC<ButtonProps> = ({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}) => {
+  const baseStyle =
+    "inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
+
+  const variants: Record<string, string> = {
+    default:
+      "bg-teal-600 text-white hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600",
+    outline:
+      "border border-gray-400 dark:border-gray-600 bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800",
+    ghost: "hover:bg-gray-100 dark:hover:bg-gray-800",
+  };
+
+  const sizes: Record<string, string> = {
+    default: "px-4 py-2 text-sm",
+    lg: "px-6 py-3 text-base",
+  };
+
+  return (
+    <button
+      className={`${baseStyle} ${variants[variant]} ${sizes[size]} ${className}`}
+      {...props}
+    />
+  );
+};
+
+// 3. Navigation Links (NEW NAMES)
+const NAV_LINKS = [
+  { href: "#home", label: "Home" },
+  { href: "#about", label: "Why Us?" },
+  { href: "#features", label: "Solution" },
+  { href: "#jobs", label: "Open Roles" },
+];
 
 // --- Animated Hamburger Icon ---
 const MenuToggle: React.FC<{ isOpen: boolean; toggle: () => void }> = ({
@@ -66,7 +133,7 @@ const MenuToggle: React.FC<{ isOpen: boolean; toggle: () => void }> = ({
   );
 };
 
-// --- Full-Screen Mobile Nav ---
+// --- Full-Screen Mobile Nav (UPDATED) ---
 const mobileNavVariants: Variants = {
   hidden: {
     opacity: 0,
@@ -126,13 +193,14 @@ const MobileNav: React.FC<{ isOpen: boolean; toggle: () => void }> = ({
           exit="hidden"
           className="fixed inset-0 z-40 flex h-screen w-screen flex-col 
                      items-center justify-center 
-                     bg-white/90 dark:bg-gray-950/90 
-                     backdrop-blur-lg"
+                     dark:bg-black/80 
+                     backdrop-blur-lg" // Darker bg
         >
           <motion.nav
             variants={mobileLinkContainerVariants}
             className="flex flex-col items-center gap-8"
           >
+            {/* Updated Mobile Nav Links */}
             {NAV_LINKS.map((link) => (
               <motion.a
                 key={link.href}
@@ -144,6 +212,19 @@ const MobileNav: React.FC<{ isOpen: boolean; toggle: () => void }> = ({
                 {link.label}
               </motion.a>
             ))}
+            
+            {/* Login Link (back in main nav) */}
+            <motion.a
+              key="/hr-login"
+              href="/hr-login"
+              onClick={() => handleNavigate("/hr-login")}
+              variants={mobileLinkVariants}
+              className="text-3xl font-semibold text-gray-800 dark:text-gray-200"
+            >
+              Login
+            </motion.a>
+
+            {/* CTA Button (Only "Book a Demo") */}
             <motion.div
               variants={mobileLinkVariants}
               className="mt-8 flex flex-col gap-4 w-60"
@@ -151,18 +232,10 @@ const MobileNav: React.FC<{ isOpen: boolean; toggle: () => void }> = ({
               <Button
                 variant="default"
                 size="lg"
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white"
+                className="w-full bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600"
                 onClick={() => handleNavigate("/demo")}
               >
                 Book a Demo
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full"
-                onClick={() => handleNavigate("/hr-login")}
-              >
-                Login
               </Button>
             </motion.div>
           </motion.nav>
@@ -172,7 +245,7 @@ const MobileNav: React.FC<{ isOpen: boolean; toggle: () => void }> = ({
   );
 };
 
-// --- Main Header Component ---
+// --- Main Header Component (UPDATED) ---
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
@@ -183,14 +256,14 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 p-4">
-      {/* The Floating Pill */}
+    <header className="sticky top-0 z-50 p-3">
+      {/* --- The Floating Pill (Style Updated) --- */}
       <motion.div
         className="relative max-w-7xl mx-auto rounded-full 
-                   bg-white/70 dark:bg-gray-800/70 
-                   backdrop-blur-lg 
-                   shadow-lg dark:shadow-2xl-dark
-                   border border-white/50 dark:border-gray-700/50"
+                   dark:bg-black/80 
+                   backdrop-blur-xl 
+                   shadow-xl dark:shadow-lg dark:shadow-teal-800/20
+                   border border-gray-200/50 dark:border-white/10"
       >
         <div className="flex justify-between items-center px-6 py-3">
           {/* Logo */}
@@ -198,8 +271,9 @@ const Header: React.FC = () => {
             <Logo />
           </div>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation (UPDATED) */}
           <nav className="hidden md:flex space-x-2 items-center">
+            {/* Updated Desktop Nav Links */}
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -212,14 +286,15 @@ const Header: React.FC = () => {
                 {hoveredLink === link.href && (
                   <motion.span
                     layoutId="nav-underline"
-                    className="absolute inset-0 bg-gray-100 dark:bg-gray-700 rounded-full z-0"
+                    className="absolute inset-0 bg-gray-100 dark:bg-gray-900 rounded-full z-0"
                     transition={{ type: "spring", stiffness: 300, damping: 25 }}
                   />
                 )}
                 <span className="relative z-10">{link.label}</span>
               </a>
             ))}
-            {/* Desktop Login Link */}
+
+            {/* Desktop Login Link (MOVED BACK) */}
             <a
               href="/hr-login"
               onClick={(e) => {
@@ -234,7 +309,7 @@ const Header: React.FC = () => {
               {hoveredLink === "/hr-login" && (
                 <motion.span
                   layoutId="nav-underline"
-                  className="absolute inset-0 bg-gray-100 dark:bg-gray-700 rounded-full z-0"
+                  className="absolute inset-0 bg-gray-100 dark:bg-gray-900 rounded-full z-0"
                   transition={{ type: "spring", stiffness: 300, damping: 25 }}
                 />
               )}
@@ -242,7 +317,7 @@ const Header: React.FC = () => {
             </a>
           </nav>
 
-          {/* Desktop CTA Button */}
+          {/* Desktop CTA Button (Only "Book a Demo") */}
           <div className="hidden md:block">
             <Button
               variant="default"

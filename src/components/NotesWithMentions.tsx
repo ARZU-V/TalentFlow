@@ -19,7 +19,7 @@ const NotesWithMentions: React.FC<NotesWithMentionsProps> = ({
   onChange,
   placeholder = "Add a note...",
   rows = 3,
-  className = "",
+  className = "", // This prop is now respected and merged
 }) => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState<MentionUser[]>([]);
@@ -28,13 +28,12 @@ const NotesWithMentions: React.FC<NotesWithMentionsProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const suggestionRef = useRef<HTMLDivElement>(null);
 
-  // Mock users for mentions - in a real app, this would come from props or API
+  // Updated mock users for mentions
   const mentionUsers: MentionUser[] = [
-    { id: "1", name: "John Smith", email: "john@company.com" },
+    { id: "1", name: "Arjit Verma", email: "arjit@company.com" },
     { id: "2", name: "Sarah Johnson", email: "sarah@company.com" },
     { id: "3", name: "Mike Wilson", email: "mike@company.com" },
     { id: "4", name: "Emily Davis", email: "emily@company.com" },
-    { id: "5", name: "David Brown", email: "david@company.com" },
   ];
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -99,7 +98,9 @@ const NotesWithMentions: React.FC<NotesWithMentionsProps> = ({
     const text = value;
     const beforeMention = text.substring(0, mentionStart);
     const afterMention = text.substring(textareaRef.current.selectionStart);
-    const mentionText = `@${user.name}`;
+    
+    // Use the user's name (which might contain spaces)
+    const mentionText = `@${user.name}`; 
 
     const newText = beforeMention + mentionText + " " + afterMention;
     onChange(newText);
@@ -137,27 +138,8 @@ const NotesWithMentions: React.FC<NotesWithMentionsProps> = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const renderTextWithMentions = (text: string) => {
-    const parts = text.split(/(@\w+)/g);
-
-    return parts.map((part, index) => {
-      if (part.startsWith("@")) {
-        const userName = part.substring(1);
-        const user = mentionUsers.find((u) => u.name === userName);
-        if (user) {
-          return (
-            <span
-              key={index}
-              className="bg-blue-100 text-blue-800 px-1 rounded text-sm font-medium"
-            >
-              {part}
-            </span>
-          );
-        }
-      }
-      return part;
-    });
-  };
+  // Removed the renderTextWithMentions function and the preview div,
+  // as they were redundant with the textarea itself.
 
   return (
     <div className="relative">
@@ -168,35 +150,41 @@ const NotesWithMentions: React.FC<NotesWithMentionsProps> = ({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         rows={rows}
-        className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${className}`}
+        className={`w-full px-3 py-2.5 rounded-lg 
+                   bg-gray-700 text-gray-300
+                   border border-gray-600 
+                   placeholder:text-gray-500
+                   focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 
+                   ${className}`} // Merges default styles with passed-in className
       />
 
       {showSuggestions && suggestions.length > 0 && (
         <div
           ref={suggestionRef}
-          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto"
+          className="absolute z-10 w-full mt-1 bg-gray-800 border border-gray-700 rounded-md shadow-2xl max-h-48 overflow-y-auto"
         >
           {suggestions.map((user, index) => (
             <div
               key={user.id}
               onClick={() => handleSuggestionClick(user)}
-              className={`px-3 py-2 cursor-pointer text-sm ${
+              className={`px-3 py-2 cursor-pointer ${
                 index === selectedSuggestion
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "hover:bg-gray-50"
+                  ? "bg-teal-600 text-white" // Active state
+                  : "hover:bg-gray-700 text-gray-300" // Hover state
               }`}
             >
               <div className="font-medium">{user.name}</div>
-              <div className="text-gray-500 text-xs">{user.email}</div>
+              <div
+                className={`text-xs ${
+                  index === selectedSuggestion
+                    ? "text-teal-100"
+                    : "text-gray-400"
+                }`}
+              >
+                {user.email}
+              </div>
             </div>
           ))}
-        </div>
-      )}
-
-      {value && (
-        <div className="mt-2 p-2 bg-gray-50 rounded text-sm">
-          <div className="text-gray-600 mb-1">Preview:</div>
-          <div className="text-gray-900">{renderTextWithMentions(value)}</div>
         </div>
       )}
     </div>

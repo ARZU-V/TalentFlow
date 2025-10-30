@@ -1,6 +1,73 @@
 import React, { useState } from "react";
-import { FEATURES } from "../../utils/constants";
-import { motion, AnimatePresence, type Variants } from "framer-motion"; // <-- Import Variants
+// import { FEATURES } from "../../utils/constants"; // <-- Removed external import
+// import Card from "../ui/Card"; // <-- Removed external import
+import { motion, AnimatePresence, type Variants } from "framer-motion";
+
+// --- INLINED DEPENDENCIES (to prevent errors) ---
+
+// 1. Inlined FEATURES constant
+const FEATURES = [
+  {
+    id: "1",
+    icon: "briefcase",
+    title: "Smarter Job Posting",
+    description: "Our AI helps you write job descriptions that attract the right talent.",
+  },
+  {
+    id: "2",
+    icon: "users",
+    title: "Candidate Matching",
+    description: "Move beyond keywords with AI-powered candidate scoring.",
+  },
+  {
+    id: "3",
+    icon: "clipboard-check",
+    title: "Skills Assessments",
+    description: "Verify skills with hands-on tests, not just resumes.",
+  },
+  {
+    id: "4",
+    icon: "message-circle",
+    title: "Collaborative Hiring",
+    description: "Tag team members, leave notes, and make decisions faster.",
+  },
+  // Added a few more to fill out the grid
+  {
+    id: "5",
+    icon: "briefcase",
+    title: "Automated Workflows",
+    description: "Move candidates from 'Applied' to 'Hired' with ease.",
+  },
+  {
+    id: "6",
+    icon: "users",
+    title: "Talent Pool",
+    description: "Keep track of silver-medalists for future roles.",
+  },
+];
+
+// 2. Inlined BackgroundStyles
+const BackgroundStyles: React.FC = () => (
+  <style>{`
+    @keyframes float-1 {
+      0% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-20px) translateX(15px); }
+      100% { transform: translateY(0px) translateX(0px); }
+    }
+    @keyframes float-2 {
+      0% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(15px) translateX(-20px); }
+      100% { transform: translateY(0px) translateX(0px); }
+    }
+    .float-1 {
+      animation: float-1 15s ease-in-out infinite;
+    }
+    .float-2 {
+      animation: float-2 12s ease-in-out infinite;
+    }
+  `}</style>
+);
+// ---
 
 // --- Icon Components (NOW FULLY DEFINED) ---
 const BriefcaseIcon = () => (
@@ -132,7 +199,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ feature, index }) => {
                  overflow-hidden cursor-pointer"
     >
       <div className="w-14 h-14 rounded-xl flex items-center justify-center mb-6 bg-teal-600 dark:bg-teal-500 text-white shadow-lg">
-        {featureIcons[feature.icon] || null}
+        {featureIcons[feature.icon] || <BriefcaseIcon />}
       </div>
 
       <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
@@ -187,7 +254,6 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ feature, index }) => {
               </div>
             )}
 
-            {/* --- Arjit Verma Card --- */}
             {index === 1 && (
               <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 shadow-inner">
                 <div className="flex items-center space-x-3">
@@ -257,9 +323,16 @@ const Features: React.FC = () => {
     <section
       id="features"
       className="relative flex flex-col gap-10 items-center py-24 lg:py-32 
-                 bg-gray-50 dark:bg-slate-900 
-                 bg-aura-light dark:bg-aura-dark overflow-hidden" // NEW background
+                 bg-gray-50 dark:bg-gray-950 
+                 bg-aura-light dark:bg-aura-dark overflow-hidden" // Use dark:bg-gray-950
     >
+      <BackgroundStyles />
+      {/* --- NEW Animated Shape Background --- */}
+      <div className="absolute inset-0 -z-20">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-teal-300 dark:bg-teal-900 rounded-full opacity-20 dark:opacity-30 blur-3xl float-1"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-violet-300 dark:bg-violet-900 rounded-full opacity-20 dark:opacity-30 blur-3xl float-2"></div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-6">
@@ -288,4 +361,3 @@ const Features: React.FC = () => {
 };
 
 export default Features;
-

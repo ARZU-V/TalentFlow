@@ -4,7 +4,7 @@ import axios from "axios";
 import type { Job } from "../services/seed/jobsSeed";
 import type { Assessment, Question } from "../services/seed/assessmentsSeed";
 import toast from "react-hot-toast";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   Save,
@@ -15,74 +15,13 @@ import {
   Link,
   Unlink,
   X,
-  Check,
-  AlertTriangle,
   UploadCloud,
+  AlertTriangle,
 } from "lucide-react";
 
-// --- Animation Variants ---
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.25, 1, 0.5, 1] },
-  },
-};
+interface AssessmentBuilderProps {}
 
-// --- NEW Dark-Themed Skeleton ---
-const LoadingSkeleton: React.FC = () => (
-  <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-pulse">
-    <div className="flex justify-between items-center mb-4">
-      <div className="h-8 w-64 bg-gray-700 rounded-lg"></div>
-      <div className="flex gap-4">
-        <div className="h-10 w-24 bg-gray-800 rounded-lg"></div>
-        <div className="h-10 w-24 bg-gray-800 rounded-lg"></div>
-      </div>
-    </div>
-    <div className="h-5 w-80 bg-gray-800 rounded-md mb-8"></div>
-    <div className="h-12 w-full bg-gray-800 rounded-lg mb-8 lg:hidden"></div>{" "}
-    {/* Mobile Tabs Skeleton */}
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      {/* Column 1 Skeleton */}
-      <div className="space-y-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 h-48">
-          <div className="flex justify-between items-center mb-4">
-            <div className="h-6 w-1/3 bg-gray-700 rounded-md"></div>
-            <div className="h-8 w-24 bg-gray-800 rounded-md"></div>
-          </div>
-          <div className="space-y-3">
-            <div className="h-10 w-full bg-gray-800 rounded-lg"></div>
-            <div className="h-10 w-full bg-gray-800 rounded-lg"></div>
-          </div>
-        </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 h-96">
-          <div className="flex justify-between items-center mb-4">
-            <div className="h-6 w-1/3 bg-gray-700 rounded-md"></div>
-            <div className="h-8 w-24 bg-gray-800 rounded-md"></div>
-          </div>
-          <div className="space-y-3">
-            <div className="h-16 w-full bg-gray-800 rounded-lg"></div>
-            <div className="h-16 w-full bg-gray-800 rounded-lg"></div>
-          </div>
-        </div>
-      </div>
-      {/* Column 2 Skeleton */}
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 h-[70vh]">
-        <div className="h-6 w-1/3 bg-gray-700 rounded-md mb-6"></div>
-        <div className="space-y-4">
-          <div className="h-4 w-3/4 bg-gray-800 rounded-md"></div>
-          <div className="h-12 w-full bg-gray-800 rounded-lg"></div>
-          <div className="h-4 w-3/4 bg-gray-800 rounded-md"></div>
-          <div className="h-12 w-full bg-gray-800 rounded-lg"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-// --- Main Component ---
-const AssessmentBuilder: React.FC = () => {
+const AssessmentBuilder: React.FC<AssessmentBuilderProps> = () => {
   const { jobId } = useParams<{ jobId: string }>();
   const navigate = useNavigate();
   const [job, setJob] = useState<Job | null>(null);
@@ -98,35 +37,30 @@ const AssessmentBuilder: React.FC = () => {
   }, [jobId]);
 
   const fetchData = async () => {
-    if (!jobId) {
-      navigate("/dashboard/assessments");
-      return;
-    }
     try {
       setLoading(true);
       const [jobResponse, assessmentResponse] = await Promise.all([
         axios.get(`/jobs/${jobId}`),
-        axios.get(`/assessments?jobId=${jobId}`), // Use query param
+        axios
+          .get(`/assessments/${jobId}`)
+          .catch(() => ({ data: { data: [] } })),
       ]);
 
       setJob(jobResponse.data);
-      const assessments = assessmentResponse.data.data;
 
-      // --- BUG FIX IS HERE ---
-      // Check if assessments array is not empty before accessing [0]
-      if (assessments && assessments.length > 0) {
+      // Load existing assessment or create new one
+      const assessments = assessmentResponse.data.data;
+      console.log("assessments:", assessments);
+
+      if (assessments) {
         setAssessment(assessments[0]);
-        // Auto-select first section
-        if (assessments[0].sections.length > 0) {
-          setSelectedSection(assessments[0].sections[0].id);
-        }
       } else {
-        // Create new assessment if none found
+        // Create new assessment
         const newAssessment: Assessment = {
           id: `assessment-${jobId}`,
           jobId: jobId!,
-          title: `Skills Assessment for ${jobResponse.data.title}`,
-          description: `Test for candidates applying to ${jobResponse.data.title}`,
+          title: `Assessment for ${jobResponse.data.title}`,
+          description: "",
           sections: [],
           createdAt: new Date(),
         };
@@ -134,20 +68,20 @@ const AssessmentBuilder: React.FC = () => {
       }
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Could not load assessment data.");
     } finally {
       setLoading(false);
     }
   };
 
-  // --- State update logic ---
   const addSection = () => {
     if (!assessment) return;
+
     const newSection = {
       id: `section-${Date.now()}`,
-      title: `New Section ${assessment.sections.length + 1}`,
+      title: `Section ${assessment.sections.length + 1}`,
       questions: [],
     };
+
     setAssessment({
       ...assessment,
       sections: [...assessment.sections, newSection],
@@ -160,6 +94,7 @@ const AssessmentBuilder: React.FC = () => {
     updates: Partial<{ title: string }>
   ) => {
     if (!assessment) return;
+
     setAssessment({
       ...assessment,
       sections: assessment.sections.map((section) =>
@@ -170,8 +105,10 @@ const AssessmentBuilder: React.FC = () => {
 
   const addQuestion = (sectionId: string, type: Question["type"]) => {
     if (!assessment) return;
+
     const section = assessment.sections.find((s) => s.id === sectionId);
     if (!section) return;
+
     const newQuestion: Question = {
       id: `q-${sectionId}-${Date.now()}`,
       type,
@@ -188,6 +125,7 @@ const AssessmentBuilder: React.FC = () => {
           ? { min: 0, max: 100 }
           : undefined,
     };
+
     setAssessment({
       ...assessment,
       sections: assessment.sections.map((s) =>
@@ -205,6 +143,7 @@ const AssessmentBuilder: React.FC = () => {
     updates: Partial<Question>
   ) => {
     if (!assessment) return;
+
     setAssessment({
       ...assessment,
       sections: assessment.sections.map((section) =>
@@ -222,6 +161,7 @@ const AssessmentBuilder: React.FC = () => {
 
   const deleteQuestion = (sectionId: string, questionId: string) => {
     if (!assessment) return;
+
     setAssessment({
       ...assessment,
       sections: assessment.sections.map((section) =>
@@ -238,6 +178,7 @@ const AssessmentBuilder: React.FC = () => {
 
   const deleteSection = (sectionId: string) => {
     if (!assessment) return;
+
     setAssessment({
       ...assessment,
       sections: assessment.sections.filter((s) => s.id !== sectionId),
@@ -247,6 +188,7 @@ const AssessmentBuilder: React.FC = () => {
 
   const saveAssessment = async () => {
     if (!assessment) return;
+
     try {
       await axios.post("/assessments", assessment);
       toast.success("Assessment published successfully!");
@@ -258,68 +200,57 @@ const AssessmentBuilder: React.FC = () => {
   };
 
   const handleResponseChange = (questionId: string, value: any) => {
-    setResponses((prev) => ({ ...prev, [questionId]: value }));
+    setResponses((prev) => ({
+      ...prev,
+      [questionId]: value,
+    }));
   };
 
   const validateForm = () => {
-    if (!assessment) return false;
-    
-    // Check if assessment has at least one section
-    if (assessment.sections.length === 0) {
-      toast.error("Please add at least one section to the assessment.");
-      return false;
-    }
+    if (!assessment) return true;
 
-    // Check if each section has at least one question
     for (const section of assessment.sections) {
-      if (section.questions.length === 0) {
-        toast.error(`Section "${section.title}" has no questions.`);
-        return false;
-      }
-
-      // Check if all questions have content
       for (const question of section.questions) {
-        if (!question.question.trim()) {
-          toast.error("All questions must have content.");
+        if (question.required && !responses[question.id]) {
           return false;
         }
 
-        // Check if choice-based questions have options
-        if ((question.type === "single-choice" || question.type === "multi-choice") && 
-            (!question.options || question.options.length === 0)) {
-          toast.error("Choice-based questions must have options.");
-          return false;
+        if (question.validation) {
+          const value = responses[question.id];
+          if (value !== undefined && value !== null && value !== "") {
+            if (
+              question.validation.minLength &&
+              value.length < question.validation.minLength
+            ) {
+              return false;
+            }
+            if (
+              question.validation.maxLength &&
+              value.length > question.validation.maxLength
+            ) {
+              return false;
+            }
+            if (question.validation.min && value < question.validation.min) {
+              return false;
+            }
+            if (question.validation.max && value > question.validation.max) {
+              return false;
+            }
+          }
         }
       }
     }
-
     return true;
   };
 
   const shouldShowQuestion = (question: Question) => {
     if (!question.conditionalOn) return true;
-    
-    const { questionId, operator, value } = question.conditionalOn;
-    const responseValue = responses[questionId];
-    
-    if (responseValue === undefined || responseValue === null) return false;
 
-    switch (operator) {
-      case "equals":
-        return responseValue === value;
-      case "not-equals":
-        return responseValue !== value;
-      case "contains":
-        return Array.isArray(responseValue) 
-          ? responseValue.includes(value)
-          : String(responseValue).includes(String(value));
-      case "greater-than":
-        return Number(responseValue) > Number(value);
-      case "less-than":
-        return Number(responseValue) < Number(value);
-      default:
-        return true;
+    const conditionalValue = responses[question.conditionalOn.questionId];
+    if (Array.isArray(question.conditionalOn.value)) {
+      return question.conditionalOn.value.includes(conditionalValue);
     }
+    return conditionalValue === question.conditionalOn.value;
   };
 
   const addConditionalLogic = (
@@ -327,25 +258,64 @@ const AssessmentBuilder: React.FC = () => {
     conditionalOn: Question["conditionalOn"]
   ) => {
     if (!assessment || !selectedSection) return;
+
     updateQuestion(selectedSection, questionId, { conditionalOn });
   };
 
   const removeConditionalLogic = (questionId: string) => {
     if (!assessment || !selectedSection) return;
+
     updateQuestion(selectedSection, questionId, { conditionalOn: undefined });
   };
 
-  // Handle save with validation
-  const handleSaveAssessment = () => {
-    if (validateForm()) {
-      saveAssessment();
-    }
-  };
-
+  // Loading Skeleton
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950">
-        <LoadingSkeleton />
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-pulse">
+          <div className="flex justify-between items-center mb-4">
+            <div className="h-8 w-64 bg-gray-700 rounded-lg"></div>
+            <div className="flex gap-4">
+              <div className="h-10 w-24 bg-gray-800 rounded-lg"></div>
+              <div className="h-10 w-24 bg-gray-800 rounded-lg"></div>
+            </div>
+          </div>
+          <div className="h-5 w-80 bg-gray-800 rounded-md mb-8"></div>
+          <div className="h-12 w-full bg-gray-800 rounded-lg mb-8 lg:hidden"></div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="space-y-6">
+              <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 h-48">
+                <div className="flex justify-between items-center mb-4">
+                  <div className="h-6 w-1/3 bg-gray-700 rounded-md"></div>
+                  <div className="h-8 w-24 bg-gray-800 rounded-md"></div>
+                </div>
+                <div className="space-y-3">
+                  <div className="h-10 w-full bg-gray-800 rounded-lg"></div>
+                  <div className="h-10 w-full bg-gray-800 rounded-lg"></div>
+                </div>
+              </div>
+              <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 h-96">
+                <div className="flex justify-between items-center mb-4">
+                  <div className="h-6 w-1/3 bg-gray-700 rounded-md"></div>
+                  <div className="h-8 w-24 bg-gray-800 rounded-md"></div>
+                </div>
+                <div className="space-y-3">
+                  <div className="h-16 w-full bg-gray-800 rounded-lg"></div>
+                  <div className="h-16 w-full bg-gray-800 rounded-lg"></div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 h-[70vh]">
+              <div className="h-6 w-1/3 bg-gray-700 rounded-md mb-6"></div>
+              <div className="space-y-4">
+                <div className="h-4 w-3/4 bg-gray-800 rounded-md"></div>
+                <div className="h-12 w-full bg-gray-800 rounded-lg"></div>
+                <div className="h-4 w-3/4 bg-gray-800 rounded-md"></div>
+                <div className="h-12 w-full bg-gray-800 rounded-lg"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -376,7 +346,7 @@ const AssessmentBuilder: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-300">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* --- Header --- */}
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -403,7 +373,7 @@ const AssessmentBuilder: React.FC = () => {
                 Back to Hub
               </button>
               <button
-                onClick={handleSaveAssessment}
+                onClick={saveAssessment}
                 className="px-4 py-2.5 rounded-lg text-sm font-medium
                            bg-teal-600 text-white hover:bg-teal-500
                            flex items-center gap-2"
@@ -415,7 +385,7 @@ const AssessmentBuilder: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* --- Tabs (Mobile Only) --- */}
+        {/* Tabs (Mobile Only) */}
         <div className="mb-6 lg:hidden">
           <div className="border-b border-gray-700">
             <nav className="-mb-px flex space-x-8">
@@ -445,14 +415,10 @@ const AssessmentBuilder: React.FC = () => {
           </div>
         </div>
 
-        {/* --- Panels (2-Column Layout) --- */}
+        {/* Panels (2-Column Layout) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* --- Builder Panel (Left) --- */}
-          <div
-            className={`space-y-6 ${
-              activeTab !== "builder" ? "hidden lg:block" : ""
-            }`}
-          >
+          {/* Builder Panel (Left) */}
+          <div className={`space-y-6 ${activeTab !== "builder" ? "hidden lg:block" : ""}`}>
             <AnimatePresence>
               <motion.div
                 key="builder"
@@ -517,11 +483,6 @@ const AssessmentBuilder: React.FC = () => {
                         </p>
                       </div>
                     ))}
-                    {assessment.sections.length === 0 && (
-                      <div className="text-center py-8 text-gray-500">
-                        <p>No sections yet. Click "Add Section" to get started.</p>
-                      </div>
-                    )}
                   </div>
                 </div>
 
@@ -602,7 +563,7 @@ const AssessmentBuilder: React.FC = () => {
                               </button>
                             </div>
 
-                            {/* Question Details (Options, Validation, etc.) */}
+                            {/* Question Details */}
                             {selectedQuestion === question.id && (
                               <motion.div
                                 initial={{ opacity: 0, height: 0 }}
@@ -675,6 +636,7 @@ const AssessmentBuilder: React.FC = () => {
                                   </div>
                                 )}
 
+                                {/* Validation Settings */}
                                 {(question.type === "short-text" ||
                                   question.type === "long-text" ||
                                   question.type === "numeric") && (
@@ -691,7 +653,7 @@ const AssessmentBuilder: React.FC = () => {
                                             </label>
                                             <input
                                               type="number"
-                                              value={question.validation?.minLength || 0}
+                                              value={question.validation?.minLength || ""}
                                               onChange={(e) =>
                                                 updateQuestion(
                                                   selectedSection,
@@ -699,7 +661,9 @@ const AssessmentBuilder: React.FC = () => {
                                                   {
                                                     validation: {
                                                       ...question.validation,
-                                                      minLength: Number(e.target.value),
+                                                      minLength: e.target.value
+                                                        ? parseInt(e.target.value)
+                                                        : undefined,
                                                     },
                                                   }
                                                 )
@@ -714,7 +678,7 @@ const AssessmentBuilder: React.FC = () => {
                                             </label>
                                             <input
                                               type="number"
-                                              value={question.validation?.maxLength || 1000}
+                                              value={question.validation?.maxLength || ""}
                                               onChange={(e) =>
                                                 updateQuestion(
                                                   selectedSection,
@@ -722,7 +686,9 @@ const AssessmentBuilder: React.FC = () => {
                                                   {
                                                     validation: {
                                                       ...question.validation,
-                                                      maxLength: Number(e.target.value),
+                                                      maxLength: e.target.value
+                                                        ? parseInt(e.target.value)
+                                                        : undefined,
                                                     },
                                                   }
                                                 )
@@ -741,7 +707,7 @@ const AssessmentBuilder: React.FC = () => {
                                             </label>
                                             <input
                                               type="number"
-                                              value={question.validation?.min || 0}
+                                              value={question.validation?.min || ""}
                                               onChange={(e) =>
                                                 updateQuestion(
                                                   selectedSection,
@@ -749,7 +715,9 @@ const AssessmentBuilder: React.FC = () => {
                                                   {
                                                     validation: {
                                                       ...question.validation,
-                                                      min: Number(e.target.value),
+                                                      min: e.target.value
+                                                        ? parseInt(e.target.value)
+                                                        : undefined,
                                                     },
                                                   }
                                                 )
@@ -764,7 +732,7 @@ const AssessmentBuilder: React.FC = () => {
                                             </label>
                                             <input
                                               type="number"
-                                              value={question.validation?.max || 100}
+                                              value={question.validation?.max || ""}
                                               onChange={(e) =>
                                                 updateQuestion(
                                                   selectedSection,
@@ -772,7 +740,9 @@ const AssessmentBuilder: React.FC = () => {
                                                   {
                                                     validation: {
                                                       ...question.validation,
-                                                      max: Number(e.target.value),
+                                                      max: e.target.value
+                                                        ? parseInt(e.target.value)
+                                                        : undefined,
                                                     },
                                                   }
                                                 )
@@ -787,6 +757,7 @@ const AssessmentBuilder: React.FC = () => {
                                   </div>
                                 )}
 
+                                {/* Conditional Logic */}
                                 <div className="p-3 bg-gray-800 rounded-lg border border-gray-700">
                                   <div className="flex items-center justify-between mb-2">
                                     <h4 className="text-sm font-medium text-gray-300">
@@ -806,7 +777,6 @@ const AssessmentBuilder: React.FC = () => {
                                       <button
                                         onClick={(e) => {
                                           e.stopPropagation();
-                                          // Simplified conditional logic setup
                                           const sections = assessment.sections;
                                           const allQuestions = sections.flatMap(s => s.questions);
                                           const availableQuestions = allQuestions.filter(q => q.id !== question.id);
@@ -815,7 +785,6 @@ const AssessmentBuilder: React.FC = () => {
                                             const firstQuestion = availableQuestions[0];
                                             addConditionalLogic(question.id, {
                                               questionId: firstQuestion.id,
-                                              operator: "equals",
                                               value: firstQuestion.options?.[0] || "true"
                                             });
                                           } else {
@@ -838,10 +807,7 @@ const AssessmentBuilder: React.FC = () => {
                                 </div>
 
                                 <div className="flex items-center justify-between pt-3 border-t border-gray-700">
-                                  <label
-                                    htmlFor={`required-${question.id}`}
-                                    className="text-sm font-medium text-white"
-                                  >
+                                  <label className="text-sm font-medium text-white">
                                     Required
                                   </label>
                                   <button
@@ -874,11 +840,6 @@ const AssessmentBuilder: React.FC = () => {
                             )}
                           </div>
                         ))}
-                      {assessment.sections.find(s => s.id === selectedSection)?.questions.length === 0 && (
-                        <div className="text-center py-8 text-gray-500">
-                          <p>No questions in this section. Add a question to get started.</p>
-                        </div>
-                      )}
                     </div>
                   </div>
                 )}
@@ -886,12 +847,8 @@ const AssessmentBuilder: React.FC = () => {
             </AnimatePresence>
           </div>
 
-          {/* --- Preview Panel (Right) --- */}
-          <div
-            className={`space-y-6 ${
-              activeTab !== "preview" ? "hidden lg:block" : ""
-            }`}
-          >
+          {/* Preview Panel (Right) */}
+          <div className={`space-y-6 ${activeTab !== "preview" ? "hidden lg:block" : ""}`}>
             <AnimatePresence>
               <motion.div
                 key="preview"
@@ -925,9 +882,9 @@ const AssessmentBuilder: React.FC = () => {
                                 )}
                               </label>
 
-                              {question.type === "single-choice" && (
+                              {question.type === "single-choice" && question.options && (
                                 <div className="space-y-3">
-                                  {question.options?.map((option, index) => (
+                                  {question.options.map((option, index) => (
                                     <label
                                       key={index}
                                       className="flex items-center p-3 rounded-lg bg-gray-800 border border-gray-700 has-[:checked]:bg-teal-900/50 has-[:checked]:border-teal-500 transition-all cursor-pointer"
@@ -955,9 +912,9 @@ const AssessmentBuilder: React.FC = () => {
                                 </div>
                               )}
 
-                              {question.type === "multi-choice" && (
+                              {question.type === "multi-choice" && question.options && (
                                 <div className="space-y-3">
-                                  {question.options?.map((option, index) => (
+                                  {question.options.map((option, index) => (
                                     <label
                                       key={index}
                                       className="flex items-center p-3 rounded-lg bg-gray-800 border border-gray-700 has-[:checked]:bg-teal-900/50 has-[:checked]:border-teal-500 transition-all cursor-pointer"
@@ -1055,11 +1012,27 @@ const AssessmentBuilder: React.FC = () => {
                       )}
                     </div>
                   ))}
-                  {assessment.sections.length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <p>No sections to preview. Add sections and questions in the builder.</p>
+                </div>
+
+                <div className="mt-8 pt-6 border-t border-gray-700">
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm text-gray-400">
+                      Form validation: {validateForm() ? "Valid" : "Invalid"}
                     </div>
-                  )}
+                    <button
+                      onClick={() => {
+                        localStorage.setItem(
+                          `assessment-responses-${assessment.id}`,
+                          JSON.stringify(responses)
+                        );
+                        toast.success("Responses saved locally!");
+                      }}
+                      className="px-4 py-2.5 rounded-lg text-sm font-medium
+                                 bg-teal-600 text-white hover:bg-teal-500"
+                    >
+                      Save Responses
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             </AnimatePresence>

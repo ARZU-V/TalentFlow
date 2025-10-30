@@ -1,4 +1,5 @@
 import { faker } from '@faker-js/faker';
+import type { ReactNode } from 'react';
 
 faker.seed(12345); // For consistent data across refreshes
 

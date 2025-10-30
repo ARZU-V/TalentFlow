@@ -1,10 +1,60 @@
 import React from "react";
-import { Button } from "../ui/Button";
-import { COMPANY_INFO, PLATFORM_STATS } from "../../utils/constants";
 import { useNavigate } from "react-router-dom";
-import { motion, type Variants } from "framer-motion"; // <-- Import Variants
+import { motion, type Variants } from "framer-motion";
 
-// --- Animation Variants (TypeScript Fixed) ---
+// --- DEPENDENCIES (Inlined to prevent errors) ---
+
+// 1. Inlined Button Component
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "default" | "outline" | "ghost";
+  size?: "default" | "lg";
+};
+
+const Button: React.FC<ButtonProps> = ({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}) => {
+  const baseStyle =
+    "inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
+  const variants: Record<string, string> = {
+    default:
+      "bg-teal-600 text-white hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600",
+    outline:
+      "border border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-900/50 hover:bg-gray-100 dark:hover:bg-gray-800",
+    ghost: "hover:bg-gray-100 dark:hover:bg-gray-800",
+  };
+  const sizes: Record<string, string> = {
+    default: "px-4 py-2 text-sm",
+    lg: "px-6 py-3 text-base",
+  };
+  return (
+    <button
+      className={`${baseStyle} ${variants[variant]} ${sizes[size]} ${className}`}
+      {...props}
+    />
+  );
+};
+
+// 2. Inlined PLATFORM_STATS
+const PLATFORM_STATS = [
+  { value: "10K+", label: "Active Jobs" },
+  { value: "500+", label: "Companies Hiring" },
+  { value: "2M+", label: "Qualified Candidates" },
+  { value: "98%", label: "Success Rate" },
+];
+
+// 3. Inlined Logos (using live, online-accessible SVGs)
+const logos = [
+  { name: "Google", url: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg", height: "h-8" },
+  { name: "Microsoft", url: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg", height: "h-7" },
+  { name: "Salesforce", url: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Salesforce.com_logo.svg", height: "h-10" },
+  { name: "IBM", url: "https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg", height: "h-8" },
+  { name: "Netflix", url: "https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg", height: "h-7" },
+];
+
+// --- Animation Variants ---
 const sectionVariants: Variants = {
   hidden: {},
   visible: {
@@ -27,23 +77,46 @@ const itemVariants: Variants = {
   },
 };
 
-// Placeholder logos
-const logos = [
-  "/logos/logo-1.svg",
-  "/logos/logo-2.svg",
-  "/logos/logo-3.svg",
-  "/logos/logo-4.svg",
-  "/logos/logo-5.svg",
-];
+// --- NEW BACKGROUND ANIMATION STYLES ---
+// This <style> tag ensures the animations work without config changes
+const BackgroundStyles: React.FC = () => (
+  <style>{`
+    @keyframes float-1 {
+      0% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-20px) translateX(15px); }
+      100% { transform: translateY(0px) translateX(0px); }
+    }
+    @keyframes float-2 {
+      0% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(15px) translateX(-20px); }
+      100% { transform: translateY(0px) translateX(0px); }
+    }
+    .float-1 {
+      animation: float-1 15s ease-in-out infinite;
+    }
+    .float-2 {
+      animation: float-2 12s ease-in-out infinite;
+    }
+  `}</style>
+);
 
+
+// --- Main Hero Component ---
 const Hero: React.FC = () => {
   const navigate = useNavigate();
   return (
     <section
       id="home"
-      className="relative flex flex-col items-center justify-center bg-white dark:bg-gray-950 py-32 lg:py-48 overflow-hidden"
+      className="relative flex flex-col items-center justify-center dark:bg-gray-950 py-32 lg:py-48 overflow-hidden"
     >
-      {/* --- NEW Animated Background --- */}
+      <BackgroundStyles />
+      {/* --- NEW Animated Shape Background --- */}
+      <div className="absolute inset-0 -z-20">
+        <div className="absolute top-0 left-1/4 w-72 h-72 bg-teal-300 dark:bg-teal-600 rounded-full opacity-20 dark:opacity-30 blur-3xl float-1"></div>
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-sky-300 dark:bg-sky-700 rounded-full opacity-20 dark:opacity-30 blur-3xl float-2"></div>
+      </div>
+
+      {/* --- Animated Gradient Background --- */}
       <div
         className="absolute inset-0 -z-10 h-full w-full 
                    bg-gradient-to-r from-teal-50 via-white to-sky-50 
@@ -59,21 +132,24 @@ const Hero: React.FC = () => {
         viewport={{ once: true, amount: 0.3 }}
         variants={sectionVariants}
       >
-        {/* --- Main Content --- */}
+        {/* --- Main Content (NEW DIALOGUE) --- */}
         <motion.h1
           className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-gray-900 dark:text-white mb-8 leading-tight"
           variants={itemVariants}
         >
-          Find Your Next{" "}
-          <span className="text-teal-600 dark:text-teal-400">Top Performer</span>
+          Meet Your Next{" "}
+          <span className="text-teal-600 dark:text-teal-400">
+            Great Hire.
+          </span>
         </motion.h1>
 
         <motion.p
           className="text-xl text-gray-600 dark:text-gray-300 mb-12 leading-relaxed max-w-2xl mx-auto"
           variants={itemVariants}
         >
-          Our AI-powered platform moves beyond resumes to find candidates
-          with the skills and drive to succeed.
+          Stop sifting, start connecting. Our intelligent platform
+          identifies top-tier candidates with proven skills, so you can
+          build the team that builds your future.
         </motion.p>
 
         <motion.div
@@ -83,8 +159,7 @@ const Hero: React.FC = () => {
           <Button
             variant="default"
             size="lg"
-            className="bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600 
-                       shadow-lg hover:shadow-teal-500/30 transition-all 
+            className="shadow-lg hover:shadow-teal-500/30 transition-all 
                        transform hover:-translate-y-1"
             onClick={() => navigate("/demo")}
           >
@@ -93,11 +168,8 @@ const Hero: React.FC = () => {
           <Button
             variant="outline"
             size="lg"
-            className="text-gray-700 dark:text-gray-300 bg-white/50 dark:bg-gray-900/50 
-                       border-gray-300 dark:border-gray-700 
-                       hover:bg-gray-100 dark:hover:bg-gray-800"
           >
-            See All Features
+            Explore Platform
           </Button>
         </motion.div>
 
@@ -118,18 +190,18 @@ const Hero: React.FC = () => {
           ))}
         </motion.div>
 
-        {/* --- NEW "Trusted By" Section --- */}
+        {/* --- "Trusted By" Section (NEW LOGOS & DIALOGUE) --- */}
         <motion.div className="mt-24" variants={itemVariants}>
-          <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-6">
-            Trusted by the world's best companies
+          <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-8">
+            Powering the world's most innovative teams
           </p>
-          <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-6">
-            {logos.map((logo, index) => (
+          <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-8">
+            {logos.map((logo) => (
               <img
-                key={index}
-                className="h-6 w-auto opacity-40 dark:opacity-50 dark:invert"
-                src={logo}
-                alt={`Placeholder Logo ${index + 1}`}
+                key={logo.name}
+                className={`${logo.height} w-auto max-w-[120px] opacity-40 dark:opacity-60 dark:invert`}
+                src={logo.url}
+                alt={`${logo.name} Logo`}
               />
             ))}
           </div>
